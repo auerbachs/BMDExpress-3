@@ -232,6 +232,11 @@ public class CategoryMapTool
 			analysisInfo.getNotes().add("Gene Level Analyses");
 			analysisInfo.getNotes().add("Gene Annotation File Creation Date: " + chipDate);
 			probeGeneMaps = probeCategoryGeneMaps;
+
+			genesetsByPlatform = probeCategoryGeneMaps.geneSet.size();
+
+			System.out.println("helo");
+
 		}
 
 		if (params.getDeduplicateGeneSets())
@@ -414,56 +419,62 @@ public class CategoryMapTool
 				for (ReferenceGene refg : refgene.getReferenceGenes())
 					genesFromExpression.add(refg.getId());
 
-		genesetsByPlatform = 0;
-		int genesetsByExpression = 0;
 		int geensetsByPlatformFiltered = 0;
-		int genesetsByExpressionFiltered = 0;
-
-		for (String key : allHash.keySet())
+		if (catAnalysisEnum == CategoryAnalysisEnum.GENE_LEVEL)
 		{
+			geensetsByPlatformFiltered = genesetsByPlatform;
 
-			Set<String> geneset = new HashSet<>();
-			for (Object gene : allHash.get(key))
-				geneset.add(gene.toString());
+		}
+		else
+		{
+			genesetsByPlatform = 0;
 
-			if (geneset.size() > 0)
+			for (String key : allHash.keySet())
 			{
-				geneset2GenesPlatform.put(key, geneset);
-				genesetsByPlatform++;
-			}
 
-			boolean passfilter = true;
-			if (params.isRemoveMinGenesInSet() && geneset.size() < params.getMinGenesInSet())
-				passfilter = false;
-			if (passfilter)
-				if (params.isRemoveMaxGenesInSet() && geneset.size() > params.getMaxGenesInSet())
-					passfilter = false;
-
-			if (passfilter && geneset.size() > 0)
-				geensetsByPlatformFiltered++;
-
-			geneset = new HashSet<>();
-			for (Object gene : allHash.get(key))
-				if (genesFromExpression.contains(gene.toString()))
+				Set<String> geneset = new HashSet<>();
+				for (Object gene : allHash.get(key))
 					geneset.add(gene.toString());
-			if (geneset.size() > 0)
-			{
-				// geneset = new HashSet<>();
-				// for (Object gene : allHash.get(key))
-				// geneset.add(gene.toString());
-				geneset2GenesExpression.put(key, geneset);
-				genesetsByExpression++;
 
-				passfilter = true;
+				if (geneset.size() > 0)
+				{
+					geneset2GenesPlatform.put(key, geneset);
+					genesetsByPlatform++;
+				}
+
+				boolean passfilter = true;
 				if (params.isRemoveMinGenesInSet() && geneset.size() < params.getMinGenesInSet())
 					passfilter = false;
 				if (passfilter)
 					if (params.isRemoveMaxGenesInSet() && geneset.size() > params.getMaxGenesInSet())
 						passfilter = false;
 
-				if (passfilter)
-					genesetsByExpressionFiltered++;
+				if (passfilter && geneset.size() > 0)
+					geensetsByPlatformFiltered++;
 
+				geneset = new HashSet<>();
+				for (Object gene : allHash.get(key))
+					if (genesFromExpression.contains(gene.toString()))
+						geneset.add(gene.toString());
+				if (geneset.size() > 0)
+				{
+					// geneset = new HashSet<>();
+					// for (Object gene : allHash.get(key))
+					// geneset.add(gene.toString());
+					geneset2GenesExpression.put(key, geneset);
+					// genesetsByExpression++;
+
+					passfilter = true;
+					if (params.isRemoveMinGenesInSet() && geneset.size() < params.getMinGenesInSet())
+						passfilter = false;
+					if (passfilter)
+						if (params.isRemoveMaxGenesInSet() && geneset.size() > params.getMaxGenesInSet())
+							passfilter = false;
+
+					// if (passfilter)
+					// genesetsByExpressionFiltered++;
+
+				}
 			}
 		}
 
